@@ -10,9 +10,9 @@ class Bayar_M extends Model
             SELECT *
             FROM sewa, pilih, penyewa, mobil
             WHERE sewa.kode_sewa = pilih.kode_sewa
-            AND sewa.user_plg = penyewa.user_plg
+            AND sewa.user_plg060 = penyewa.user_plg060
             AND pilih.no_plat = mobil.no_plat
-            AND sewa.user_plg = ?
+            AND sewa.user_plg060 = ?
             ORDER BY sewa.kode_sewa DESC
         ");
         $stmt->bind_param("s", $email);
@@ -36,9 +36,9 @@ class Bayar_M extends Model
         $stmt = $this->db->prepare("SELECT *
             FROM sewa, pilih, penyewa, mobil
             WHERE sewa.kode_sewa = pilih.kode_sewa
-            AND sewa.user_plg = penyewa.user_plg
+            AND sewa.user_plg060 = penyewa.user_plg060
             AND pilih.no_plat = mobil.no_plat
-            AND sewa.user_plg = ?
+            AND sewa.user_plg060 = ?
             ORDER BY sewa.kode_sewa DESC");
         $stmt->bind_param("s", $email);
         $stmt->execute();
