@@ -221,7 +221,7 @@ class Sewa_M extends Model
                 s.status_sewa,
                 s.user_plg,
                 p.nm_lngkp060,
-                p.nik060
+                p.no_hp060
             ORDER BY s.tgl_mulai DESC
         ");
         $sql->execute();
