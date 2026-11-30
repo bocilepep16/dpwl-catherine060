@@ -70,7 +70,7 @@
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="#" class="nav-link">
+                <a href="<?= base_url('Sewa_C/data_sewa') ?>" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Data Sewa</p>
                 </a>
