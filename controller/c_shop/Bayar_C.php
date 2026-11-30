@@ -35,7 +35,7 @@ class Bayar_C extends Controller
       $cekdata = $this->load->model('m_shop/sewa_M');
       $sewa = $this->load->model('m_shop/Bayar_M');
       $dt['kdbyr'] = $sewa->buat_kode_bayar();
-      $dt['dtbayar'] = $sewa->databayar($this->session->userdata('EmailPlg'));
+      $dt['dtbayar'] = $sewa->databyr($this->session->userdata('EmailPlg'));
       $total = 0;
       foreach ($dt['dtbayar'] as $row) {$total = $total + ($row['hrg_sewa'] * $row['n_hari']);}
       $dt['total_sewa'] = $total;
