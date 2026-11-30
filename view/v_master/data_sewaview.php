@@ -88,7 +88,7 @@
                                                 </strong>
                                                 <br>
                                                 <small class="text-muted">
-                                                    <?= htmlspecialchars($s['nik060'] ?? '-') ?>
+                                                    <?= htmlspecialchars($s['no_hp060'] ?? '-') ?>
                                                 </small>
                                             </td>
 
