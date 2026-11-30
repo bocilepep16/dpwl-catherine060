@@ -200,7 +200,7 @@ class Sewa_M extends Model
                 s.status_sewa,
                 s.user_plg,
                 p.nm_lngkp060,
-                p.nik060,
+                p.no_hp060,
                 GROUP_CONCAT(
                     DISTINCT CONCAT(m.no_plat, ' - ', m.nm_mobil)
                     SEPARATOR ', '
