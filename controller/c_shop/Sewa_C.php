@@ -179,6 +179,55 @@ class Sewa_C extends Controller
             </script>";
         }
     }
+
+    public function data_sewa()
+    {
+        if (empty($this->session->userdata('emailuser'))) {
+            redirect('Login_C/index');
+            exit();
+        }
+        $sewa = $this->load->model('m_shop/Sewa_M');
+        $data['dtsewa'] = $sewa->datasewa();
+        $data['psn'] = $this->session->flashdata('pesan');
+        $this->load->view('layout/header');
+        $this->load->view('layout/sidebar');
+        $this->load->view('v_transaksi/data_sewa', $data);
+        $this->load->view('layout/footer');
+    }
+
+    // Proses Verifikasi
+    public function verifikasi($kode_sewa)
+    {
+        $sewa = $this->load->model('m_shop/Sewa_M');
+        $hasil = $sewa->verifikasi($kode_sewa);
+        if ($hasil) {
+            $this->session->set_flashdata(
+                'pesan',
+                'Transaksi berhasil diverifikasi!'
+            );
+        } else {
+            $this->session->set_flashdata(
+                'pesan',
+                'Verifikasi transaksi gagal!'
+            );
+        }
+        redirect('Sewa_C/data_sewa');
+        exit();
+    }
+
+    // Proses Batal Verifikasi
+    public function batalverifikasi($kode_sewa)
+    {
+        $sewa = $this->load->model('m_shop/Sewa_M');
+        $hasil = $sewa->batalverifikasi($kode_sewa);
+        if ($hasil) {
+            $this->session->set_flashdata('pesan', 'Verifikasi berhasil dibatalkan!');
+        } else {
+            $this->session->set_flashdata('pesan', 'Batal verifikasi gagal!');
+        }
+        redirect('Sewa_C/data_sewa');
+        exit();
+    }
 }
 
 
