@@ -188,7 +188,7 @@ class Sewa_C extends Controller
         }
         $sewa = $this->load->model('m_shop/Sewa_M');
         $data['dtsewa'] = $sewa->datasewa();
-        $data['psn'] = $this->session->flashdata('pesan');
+        $data['psn'] = '';
         $this->load->view('layout/header');
         $this->load->view('layout/sidebar');
         $this->load->view('v_transaksi/data_sewa', $data);
