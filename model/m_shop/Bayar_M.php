@@ -31,7 +31,7 @@ class Bayar_M extends Model
         $nomor = ($data['nomor'] ?? 0) + 1;
         return 'BY' . str_pad($nomor, 5, '0', STR_PAD_LEFT);
     }
-    public function databyar($email)
+    public function databayar($email)
     {
         $stmt = $this->db->prepare("SELECT *
             FROM sewa, pilih, penyewa, mobil
