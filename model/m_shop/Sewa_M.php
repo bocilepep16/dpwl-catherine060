@@ -188,6 +188,77 @@ class Sewa_M extends Model
         $stmt->close();
         return $hasil;
     }
+
+     public function datasewa()
+    {
+        $sql = $this->db->prepare("
+            SELECT
+                s.kode_sewa,
+                s.tgl_mulai,
+                s.tgl_selesai,
+                s.wkt_ambil,
+                s.status_sewa,
+                s.user_plg,
+                p.nm_lngkp060,
+                p.nik060,
+                GROUP_CONCAT(
+                    DISTINCT CONCAT(m.no_plat, ' - ', m.nm_mobil)
+                    SEPARATOR ', '
+                ) AS mobil_disewa
+            FROM sewa s
+            LEFT JOIN penyewa p
+                ON s.user_plg = p.user_plg060
+            LEFT JOIN pilih pi
+                ON s.kode_sewa = pi.kode_sewa
+            LEFT JOIN mobil m
+                ON pi.no_plat = m.no_plat
+            WHERE s.status_sewa IN ('Diajukan', 'Verifikasi')
+            GROUP BY
+                s.kode_sewa,
+                s.tgl_mulai,
+                s.tgl_selesai,
+                s.wkt_ambil,
+                s.status_sewa,
+                s.user_plg,
+                p.nm_lngkp060,
+                p.nik060
+            ORDER BY s.tgl_mulai DESC
+        ");
+        $sql->execute();
+        return $sql->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
+    // Proses Verifikasi Transaksi
+    public function verifikasi($kode_sewa)
+    {
+        $sql = $this->db->prepare("
+            UPDATE sewa
+            SET status_sewa = 'Verifikasi'
+            WHERE kode_sewa = ?
+            AND status_sewa = 'Diajukan'
+        ");
+        $sql->bind_param("s", $kode_sewa);
+        $sql->execute();
+        $hasil = $sql->affected_rows;
+        $sql->close();
+        return $hasil;
+    }
+
+    // Proses Batal Verifikasi
+    public function batalverifikasi($kode_sewa)
+    {
+        $sql = $this->db->prepare("
+            UPDATE sewa
+            SET status_sewa = 'Diajukan'
+            WHERE kode_sewa = ?
+            AND status_sewa = 'Verifikasi'
+        ");
+        $sql->bind_param("s", $kode_sewa);
+        $sql->execute();
+        $hasil = $sql->affected_rows;
+        $sql->close();
+        return $hasil;
+    }
 }
 
 
