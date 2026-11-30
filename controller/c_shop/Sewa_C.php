@@ -191,7 +191,7 @@ class Sewa_C extends Controller
         $data['psn'] = '';
         $this->load->view('layout/header');
         $this->load->view('layout/sidebar');
-        $this->load->view('v_transaksi/data_sewa', $data);
+        $this->load->view('v_master/data_sewaview', $data);
         $this->load->view('layout/footer');
     }
 
