@@ -19,38 +19,38 @@
                                 <td width="40%">Kode Sewa</td>
                                 <td>
                                     <strong>
-                                        <?= htmlspecialchars($dtbayar['kode_sewa']) ?>
+                                        <?= htmlspecialchars($kdbyr) ?>
                                     </strong>
                                 </td>
                             </tr>
                             <tr>
                                 <td>Nama Penyewa</td>
                                 <td>
-                                    <?= htmlspecialchars($dtbayar['nm_lngkp']) ?>
+                                    <?= htmlspecialchars($dtbayar[0]['nm_lngkp']) ?>
                                 </td>
                             </tr>
                             <tr>
                                 <td>Nomor HP</td>
                                 <td>
-                                    <?= htmlspecialchars($dtbayar['no_hp']) ?>
+                                    <?= htmlspecialchars($dtbayar[0]['no_hp']) ?>
                                 </td>
                             </tr>
                             <tr>
                                 <td>Tanggal Mulai</td>
                                 <td>
-                                    <?= date('d M Y', strtotime($dtbayar['tgl_mulai'])) ?>
+                                    <?= date('d M Y', strtotime($dtbayar[0]['tgl_mulai'])) ?>
                                 </td>
                             </tr>
                             <tr>
                                 <td>Tanggal Selesai</td>
                                 <td>
-                                    <?= date('d M Y', strtotime($dtbayar['tgl_selesai'])) ?>
+                                    <?= date('d M Y', strtotime($dtbayar[0]['tgl_selesai'])) ?>
                                 </td>
                             </tr>
                             <tr>
                                 <td>Waktu Pengambilan</td>
                                 <td>
-                                    <?= date('d M Y H:i', strtotime($dtbayar['wkt_ambil'])) ?>
+                                    <?= date('d M Y H:i', strtotime($dtbayar[0]['wkt_ambil'])) ?>
                                 </td>
                             </tr>
                         </table>
@@ -58,24 +58,19 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span>Total Biaya Sewa</span>
                             <strong>
-                                Rp <?= number_format($dtbayar['total_sewa'], 0, ',', '.') ?>
+                                Rp <?= number_format($total_sewa, 0, ',', '.') ?>
                             </strong>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span>DP (30%)</span>
                             <strong class="text-primary">
-                                Rp <?= number_format($dtbayar['dp'], 0, ',', '.') ?>
+                                Rp <?= number_format($dp, 0, ',', '.') ?>
                             </strong>
                         </div>
                         <div class="d-flex justify-content-between">
                             <span>Sisa Pembayaran</span>
                             <strong>
-                                Rp <?= number_format(
-                                        $dtbayar['total_sewa'] - $dtbayar['dp'],
-                                        0,
-                                        ',',
-                                        '.'
-                                    ) ?>
+                                Rp <?= number_format($sisa, 0, ',', '.') ?>
                             </strong>
                         </div>
                     </div>
@@ -95,19 +90,17 @@
                                 biaya sewa sesuai nominal yang tertera.
                             </p>
                             <p class="mb-0 mt-2">
-                                Informasi rekening tujuan dapat ditampilkan
-                                di bagian ini sesuai rekening resmi penyedia rental.
+                                No. Rek Mandiri : 160982983878.
                             </p>
                         </div>
-                        <form
-                            action="<?= base_url('Sewa_C/simpanPembayaran/' . $dtbayar['kode_sewa']) ?>"
-                            method="POST"
+                        <form action="<?= base_url('Sewa_C/simpanPembayaran/' . $dtbayar['kode_sewa']) ?>" method="POST"
                             enctype="multipart/form-data">
                             <div class="form-group">
                                 <label>Nominal Pembayaran DP</label>
+                                <input type="text" class="form-control" value="<?= $kdbyr ?>" hidden>
                                 <input type="text"
                                     class="form-control"
-                                    value="Rp <?= number_format($dtbayar['dp'], 0, ',', '.') ?>"
+                                    value="Rp <?= number_format($dp, 0, ',', '.') ?>"
                                     readonly>
                             </div>
                             <div class="form-group">
