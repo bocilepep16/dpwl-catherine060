@@ -23,7 +23,7 @@ class Sewa_C extends Controller
             'tgl_mulai'   => date('Y-m-d'),
             'tgl_selesai' => date('Y-m-d'),
             'status_sewa' => 'Keranjang',
-            'user_plg'    => $email
+            'user_plg060'    => $email
         ];
         $hasil = $sewa->simpan($data_sewa);
         }

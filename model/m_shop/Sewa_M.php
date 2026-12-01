@@ -21,7 +21,7 @@ class Sewa_M extends Model
         // Simpan HEADER ke tabel sewa
         $sql = $this->db->prepare(
             "INSERT INTO sewa
-        (kode_sewa, tgl_mulai, tgl_selesai, status_sewa, user_plg)
+        (kode_sewa, tgl_mulai, tgl_selesai, status_sewa, user_plg060)
         VALUES (?, ?, ?, ?, ?)"
         );
         $sql->bind_param(
@@ -30,7 +30,7 @@ class Sewa_M extends Model
             $data_sewa['tgl_mulai'],
             $data_sewa['tgl_selesai'],
             $data_sewa['status_sewa'],
-            $data_sewa['user_plg']
+            $data_sewa['user_plg060']
         );
         if ($sql->execute()) {
             return $data_sewa['kode_sewa'];
@@ -65,7 +65,7 @@ class Sewa_M extends Model
     public function CekTransaksi($email)
     {
         $sql = $this->db->prepare(
-            "SELECT * FROM sewa WHERE user_plg=? and status_sewa='Keranjang'"
+            "SELECT * FROM sewa WHERE user_plg060=? and status_sewa='Keranjang'"
         );
         $sql->bind_param("s", $email);
         $sql->execute();
@@ -93,7 +93,7 @@ class Sewa_M extends Model
             "SELECT sewa.kode_sewa, COUNT(pilih.no_plat) AS jumlah
             FROM sewa
             INNER JOIN pilih ON sewa.kode_sewa = pilih.kode_sewa
-            WHERE sewa.user_plg = ?
+            WHERE sewa.user_plg060 = ?
             AND sewa.status_sewa = 'Keranjang'
             GROUP BY sewa.kode_sewa"
         );
@@ -111,7 +111,7 @@ class Sewa_M extends Model
                 FROM pilih
                 JOIN mobil ON pilih.no_plat = mobil.no_plat
                 JOIN sewa ON pilih.kode_sewa = sewa.kode_sewa
-                WHERE sewa.user_plg = ?";
+                WHERE sewa.user_plg060 = ?";
         $stmt = $this->db->prepare($sql);
         $stmt->bind_param("s", $email);
         $stmt->execute();
@@ -198,7 +198,7 @@ class Sewa_M extends Model
                 s.tgl_selesai,
                 s.wkt_ambil,
                 s.status_sewa,
-                s.user_plg,
+                s.user_plg060,
                 p.nm_lngkp060,
                 p.no_hp060,
                 GROUP_CONCAT(
@@ -207,7 +207,7 @@ class Sewa_M extends Model
                 ) AS mobil_disewa
             FROM sewa s
             LEFT JOIN penyewa p
-                ON s.user_plg = p.user_plg060
+                ON s.user_plg060 = p.user_plg060
             LEFT JOIN pilih pi
                 ON s.kode_sewa = pi.kode_sewa
             LEFT JOIN mobil m
@@ -219,7 +219,7 @@ class Sewa_M extends Model
                 s.tgl_selesai,
                 s.wkt_ambil,
                 s.status_sewa,
-                s.user_plg,
+                s.user_plg060,
                 p.nm_lngkp060,
                 p.no_hp060
             ORDER BY s.tgl_mulai DESC
