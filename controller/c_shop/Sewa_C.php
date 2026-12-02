@@ -170,7 +170,7 @@ class Sewa_C extends Controller
         if ($hasil) {
             echo "<script>
                 alert('Transaksi berhasil diajukan. Silakan lanjutkan pembayaran DP 30% dari total Pembayaran...');
-                window.location.href = '" . base_url('Sewa_C/pembayaran/' . $kode_sewa) . "';
+                window.location.href = '" . base_url('Shopping') . "';
             </script>";
         } else {
             echo "<script>

@@ -156,7 +156,7 @@ class Sewa_M extends Model
         return true;
     }
 
-
+    
     public function datacheckout($kode_sewa)
     {
         $sql = "SELECT
@@ -164,16 +164,13 @@ class Sewa_M extends Model
                     s.tgl_mulai,
                     s.tgl_selesai,
                     s.wkt_ambil,
-                    p.nm_lngkp060,
-                    p.no_hp060,
-                    pi.no_plat,
-                    pi.hrg_sewa,
-                    pi.n_hari,
+                    p.no_plat,
+                    p.hrg_sewa,
+                    p.n_hari,
                     m.nm_mobil
                 FROM sewa s
-                JOIN penyewa p ON s.user_plg060 = p.user_plg060
-                JOIN pilih pi ON s.kode_sewa = pi.kode_sewa
-                JOIN mobil m ON pi.no_plat = m.no_plat
+                JOIN pilih p ON s.kode_sewa = p.kode_sewa
+                JOIN mobil m ON p.no_plat = m.no_plat
                 WHERE s.kode_sewa = ?";
         $stmt = $this->db->prepare($sql);
         $stmt->bind_param("s", $kode_sewa);
