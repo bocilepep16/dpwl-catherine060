@@ -100,7 +100,7 @@
                                     <!-- Aksi Pembayaran -->
                                     <td>
 
-                                        <a href="<?= base_url('Sewa_C/pembayaran/' . urlencode($s['kode_sewa'])) ?>"
+                                        <a href="<?= base_url('Bayar_C/pembayaran/' . urlencode($s['kode_sewa'])) ?>"
                                            class="btn btn-success btn-sm">
                                             <i class="fas fa-money-bill-wave"></i>
                                             Pembayaran

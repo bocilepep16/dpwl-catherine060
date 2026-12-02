@@ -261,6 +261,44 @@ class Sewa_M extends Model
         $sql->close();
         return $hasil;
     }
+
+    public function riwayat_sewa($email)
+    {
+        $sql = $this->db->prepare("
+            SELECT
+                s.kode_sewa,
+                s.tgl_mulai,
+                s.tgl_selesai,
+                s.wkt_ambil,
+                s.status_sewa,
+                GROUP_CONCAT(
+                    DISTINCT CONCAT(m.no_plat, ' - ', m.nm_mobil)
+                    SEPARATOR ', '
+                ) AS mobil_disewa
+            FROM sewa s
+            LEFT JOIN pilih p
+                ON s.kode_sewa = p.kode_sewa
+            LEFT JOIN mobil m
+                ON p.no_plat = m.no_plat
+            WHERE s.user_plg060 = ?
+            AND s.status_sewa <> 'Keranjang'
+            GROUP BY
+                s.kode_sewa,
+                s.tgl_mulai,
+                s.tgl_selesai,
+                s.wkt_ambil,
+                s.status_sewa
+            ORDER BY s.tgl_mulai DESC
+        ");
+        if (!$sql) {
+            die("Query riwayat gagal: " . $this->db->error);
+        }
+        $sql->bind_param("s", $email);
+        $sql->execute();
+        $hasil = $sql->get_result()->fetch_all(MYSQLI_ASSOC);
+        $sql->close();
+        return $hasil;
+    }
 }
 
 
