@@ -17,7 +17,7 @@ class Bayar_C extends Controller
         $dt['dtkeranjang'] = $cekdata->DataKeranjang($this->session->userdata('EmailPlg'));
         $this->load->view('layoutshop/headershop', $dt);
         $this->load->view('layoutshop/menushop');
-        $this->load->view('v_master_shop/bayar_view', $dt);
+        $this->load->view('v_master_shop/daftarbayar_view', $dt);
         $this->load->view('layoutshop/footershop');
     }
 
