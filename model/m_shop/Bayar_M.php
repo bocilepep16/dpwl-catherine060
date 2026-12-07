@@ -54,15 +54,23 @@ class Bayar_M extends Model
         return $hasil;
     }
 
-    // Simpan data pembayaran
+    // Simpan pembayaran dan ubah status sewa menjadi DP
     public function simpanPembayaran($data)
     {
+        // Mulai transaksi database
+        $this->db->begin_transaction();
+
+        // Simpan data pembayaran
         $stmt = $this->db->prepare("
             INSERT INTO bayar
-            (kode_bayar, tgl_wkt_byr, ft_byr, mtode_byr,
-                jns_byr, nominal, sttus_byr, tgl_wkt_ver, kode_sewa)
+            (kode_bayar, tgl_wkt_byr, ft_byr, mtode_byr, jns_byr, nominal,
+                sttus_byr, tgl_wkt_ver, kode_sewa)
             VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)
         ");
+        if (!$stmt) {
+            $this->db->rollback();
+            return false;
+        }
         $stmt->bind_param(
             "sssssdss",
             $data['kode_bayar'],
@@ -74,9 +82,33 @@ class Bayar_M extends Model
             $data['sttus_byr'],
             $data['kode_sewa']
         );
-        $hasil = $stmt->execute();
+        if (!$stmt->execute()) {
+            $stmt->close();
+            $this->db->rollback();
+            return false;
+        }
         $stmt->close();
-        return $hasil;
+        // Update status sewa menjadi DP
+        $update = $this->db->prepare("
+            UPDATE sewa
+            SET status_sewa = 'DP'
+            WHERE kode_sewa = ?
+            AND status_sewa = 'Verifikasi'
+        ");
+        if (!$update) {
+            $this->db->rollback();
+            return false;
+        }
+        $update->bind_param("s", $data['kode_sewa']);
+        if (!$update->execute() || $update->affected_rows < 1) {
+            $update->close();
+            $this->db->rollback();
+            return false;
+        }
+        $update->close();
+        // Simpan seluruh perubahan
+        $this->db->commit();
+        return true;
     }
 
 }
