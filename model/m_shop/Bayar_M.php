@@ -110,5 +110,20 @@ class Bayar_M extends Model
         $this->db->commit();
         return true;
     }
-
+    
+    // Mengecek apakah transaksi sudah memiliki pembayaran
+    public function cekPembayaran($kode_sewa)
+    {
+        $stmt = $this->db->prepare("
+            SELECT kode_bayar
+            FROM bayar
+            WHERE kode_sewa = ?
+            LIMIT 1
+        ");
+        $stmt->bind_param("s", $kode_sewa);
+        $stmt->execute();
+        $hasil = $stmt->get_result()->num_rows;
+        $stmt->close();
+        return $hasil > 0;
+    }
 }

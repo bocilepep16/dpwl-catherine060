@@ -99,17 +99,29 @@
 
                                     <!-- Aksi Pembayaran -->
                                     <td>
-
-                                        <a href="<?= base_url('Bayar_C/pembayaran/' . urlencode($s['kode_sewa'])) ?>"
-                                           class="btn btn-success btn-sm">
-                                            <i class="fas fa-money-bill-wave"></i>
-                                            Pembayaran
-                                        </a>
+                                        <?php if ($status == 'dp') : ?>
+                                            <button type="button"
+                                                class="btn btn-secondary btn-sm" disabled>
+                                                <i class="fas fa-lock"></i>
+                                                Menunggu Verifikasi
+                                            </button>
+                                        <?php elseif ($status == 'verifikasi') : ?>
+                                            <a href="<?= base_url('Bayar_C/pembayaran/' . $s['kode_sewa']) ?>"
+                                                class="btn btn-success btn-sm">
+                                                <i class="fas fa-money-bill"></i>
+                                                Pembayaran
+                                            </a>
+                                        <?php else : ?>
+                                            <button type="button"
+                                                class="btn btn-secondary btn-sm" disabled>
+                                                <i class="fas fa-clock"></i>
+                                                Belum Bisa Bayar
+                                            </button>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php else : ?>
-                            <!-- Jika Belum Ada Data -->
                             <tr>
                                 <td colspan="7" class="text-center">
                                     Belum ada riwayat penyewaan.
@@ -122,4 +134,5 @@
         </div>
     </div>
 </div>
+
 <!-- AKHIR RIWAYAT PENYEWAAN PELANGGAN -->

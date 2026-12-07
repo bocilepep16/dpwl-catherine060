@@ -32,12 +32,30 @@ class Bayar_C extends Controller
         if (!$email) {redirect('login'); exit;}
         $cekdata = $this->load->model('m_shop/Sewa_M');
         $sewa = $this->load->model('m_shop/Bayar_M');
+        // Cek apakah pembayaran sudah pernah dilakukan
+        if ($sewa->cekPembayaran($kode_sewa)) {
+            echo "<script>
+                alert('Pembayaran untuk transaksi ini sudah dikirim!');
+                window.location.href = '" .
+                    base_url('Bayar_C/daftarPembayaran') . "';
+            </script>";
+            exit;
+        }
         // Ambil transaksi berdasarkan kode sewa
         $dt['dtbayar'] = $sewa->databyr($email, $kode_sewa);
         if (empty($dt['dtbayar'])) {
             echo "<script>
                 alert('Data transaksi tidak ditemukan!');
                 window.history.back();
+            </script>";
+            exit;
+        }
+        // Cek pembayaran ganda
+        if ($bayar->cekPembayaran($kode_sewa)) {
+            echo "<script>
+                alert('Bukti pembayaran sudah pernah dikirim!');
+                window.location.href = '" .
+                    base_url('Bayar_C/daftarPembayaran') . "';
             </script>";
             exit;
         }
