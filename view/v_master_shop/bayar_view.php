@@ -19,7 +19,7 @@
                                 <td width="40%">Kode Sewa</td>
                                 <td>
                                     <strong>
-                                        <?= htmlspecialchars($kdbyr) ?>
+                                        <?= htmlspecialchars($kode_sewa) ?>
                                     </strong>
                                 </td>
                             </tr>
@@ -93,15 +93,11 @@
                                 No. Rek Mandiri : 160982983878.
                             </p>
                         </div>
-                        <form action="<?= base_url('Sewa_C/simpanPembayaran/' . $dtbayar['kode_sewa']) ?>" method="POST"
+                        <form action="<?= base_url('Bayar_C/simpanPembayaran/' . $kode_sewa) ?>" method="POST"
                             enctype="multipart/form-data">
                             <div class="form-group">
                                 <label>Nominal Pembayaran DP</label>
-                                <input type="text" class="form-control" value="<?= $kdbyr ?>" hidden>
-                                <input type="text"
-                                    class="form-control"
-                                    value="Rp <?= number_format($dp, 0, ',', '.') ?>"
-                                    readonly>
+                                <input type="text" class="form-control" value="Rp <?= number_format($dp, 0, ',', '.') ?>" readonly>
                             </div>
                             <div class="form-group">
                                 <label>Metode Pembayaran</label>

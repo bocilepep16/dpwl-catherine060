@@ -2,7 +2,7 @@
 class Bayar_C extends Controller
 {
     
-public function daftarPembayaran()
+    public function daftarPembayaran()
     {
         // Ambil email pelanggan dari session
         $email = $this->session->userdata('EmailPlg');
@@ -27,29 +27,138 @@ public function daftarPembayaran()
     }
 
     public function pembayaran($kode_sewa)
-  {
-      // Cek login pelanggan
-      $email = $this->session->userdata('EmailPlg');
-      if (!$email) {
-          echo "<script>
-              alert('Silakan login terlebih dahulu!');
-              window.history.back();
-          </script>";
-          exit;
-      }
-      $cekdata = $this->load->model('m_shop/sewa_M');
-      $sewa = $this->load->model('m_shop/Bayar_M');
-      $dt['kdbyr'] = $sewa->buat_kode_bayar();
-      $dt['dtbayar'] = $sewa->databyr($this->session->userdata('EmailPlg'));
-      $total = 0;
-      foreach ($dt['dtbayar'] as $row) {$total = $total + ($row['hrg_sewa'] * $row['n_hari']);}
-      $dt['total_sewa'] = $total;
-      $dt['dp'] = $total * (30/100);
-      $dt['sisa'] = $total - $dt['dp'];
-      $dt['dtkeranjang'] = $cekdata->DataKeranjang($this->session->userdata('EmailPlg'));
-      $this->load->view('layoutshop/headershop', $dt);
-      $this->load->view('layoutshop/menushop');
-      $this->load->view('v_master_shop/bayar_view', $dt);
-      $this->load->view('layoutshop/footershop');
-  }
+    {
+        $email = $this->session->userdata('EmailPlg');
+        if (!$email) {redirect('login'); exit;}
+        $cekdata = $this->load->model('m_shop/Sewa_M');
+        $sewa = $this->load->model('m_shop/Bayar_M');
+        // Ambil transaksi berdasarkan kode sewa
+        $dt['dtbayar'] = $sewa->databyr($email, $kode_sewa);
+        if (empty($dt['dtbayar'])) {
+            echo "<script>
+                alert('Data transaksi tidak ditemukan!');
+                window.history.back();
+            </script>";
+            exit;
+        }
+        $dt['kode_sewa'] = $kode_sewa;
+        $dt['kdbyr'] = $sewa->buat_kode_bayar();
+        // Hitung total biaya
+        $total = 0;
+        foreach ($dt['dtbayar'] as $row) {
+            $total += $row['hrg_sewa'] * $row['n_hari'];
+        }
+        $dt['total_sewa'] = $total;
+        $dt['dp'] = round($total * 0.30);
+        $dt['sisa'] = $total - $dt['dp'];
+        $dt['dtkeranjang'] = $cekdata->DataKeranjang($email);
+        $this->load->view('layoutshop/headershop', $dt);
+        $this->load->view('layoutshop/menushop');
+        $this->load->view('v_master_shop/bayar_view', $dt);
+        $this->load->view('layoutshop/footershop');
+    }
+
+    public function simpanPembayaran($kode_sewa)
+    {
+        // Cek login pelanggan
+        $email = $this->session->userdata('EmailPlg');
+        if (!$email) {redirect('login');exit;}
+        // Panggil model pembayaran
+        $bayar = $this->load->model('m_shop/Bayar_M');
+        // Cek transaksi milik pelanggan
+        $dtbayar = $bayar->databyr($email, $kode_sewa);
+        if (empty($dtbayar)) {echo "<script>
+            alert('Data transaksi tidak ditemukan!');
+            window.history.back(); </script>";
+            exit;}
+            // Validasi file
+            if (
+                !isset($_FILES['ft_byr']) ||
+                $_FILES['ft_byr']['error'] !== UPLOAD_ERR_OK
+            ) {
+                echo "<script>
+                    alert('Silakan pilih bukti pembayaran!');
+                    window.history.back();
+                </script>";
+                exit;
+            }
+            // Validasi ukuran maksimal 2 MB
+            if ($_FILES['ft_byr']['size'] > 2 * 1024 * 1024) {
+                echo "<script>
+                    alert('Ukuran foto maksimal 2 MB!');
+                    window.history.back();
+                </script>";
+                exit;
+            }
+            // Validasi format foto
+            $ekstensi = strtolower(
+                pathinfo($_FILES['ft_byr']['name'], PATHINFO_EXTENSION)
+            );
+            $format = ['jpg', 'jpeg', 'png'];
+            $gambar = getimagesize($_FILES['ft_byr']['tmp_name']);
+            if (!in_array($ekstensi, $format) || $gambar === false) {
+                echo "<script>
+                    alert('Format foto harus JPG, JPEG, atau PNG!');
+                    window.history.back();
+                </script>";
+                exit;
+            }
+            // Hitung total biaya sewa
+            $total = 0;
+            foreach ($dtbayar as $row) {
+                $total += $row['hrg_sewa'] * $row['n_hari'];
+            }
+            // Menghitung DP 30%
+            $nominal = round($total * 0.30);
+            // Membuat folder upload otomatis
+            $folder = dirname(__DIR__, 2) . '/upload/';
+            if (!is_dir($folder)) {
+                mkdir($folder, 0775, true);
+            }
+            // Membuat nama foto otomatis
+            $nama_file = 'bukti_' . $kode_sewa . '_' .
+                bin2hex(random_bytes(4)) . '.' . $ekstensi;
+
+            // Memindahkan foto ke folder upload
+            if (!move_uploaded_file(
+                $_FILES['ft_byr']['tmp_name'],
+                $folder . $nama_file
+            )) {
+                echo "<script>
+                    alert('Foto gagal diupload!');
+                    window.history.back();
+                </script>";
+                exit;
+            }
+            // Menyiapkan data pembayaran
+            $data = [
+                'kode_bayar'  => $bayar->buat_kode_bayar(),
+                'tgl_wkt_byr' => date('Y-m-d H:i:s'),
+                'ft_byr'      => $nama_file,
+                'mtode_byr'   => 'Transfer Bank',
+                'jns_byr'     => 'DP',
+                'nominal'     => $nominal,
+                'sttus_byr'   => 'Menunggu Verifikasi',
+                'kode_sewa'   => $kode_sewa
+            ];
+
+            // Menyimpan data ke database
+            $hasil = $bayar->simpanPembayaran($data);
+
+            if ($hasil) {
+                echo "<script>
+                    alert('Bukti pembayaran berhasil dikirim!');
+                    window.location.href = '" .
+                        base_url('Bayar_C/daftarPembayaran') . "';
+                </script>";
+            } else {
+                // Hapus foto jika database gagal menyimpan
+                unlink($folder . $nama_file);
+                echo "<script>
+                    alert('Data pembayaran gagal disimpan!');
+                    window.history.back();
+                </script>";
+            }
+            exit;
+        }
 }

@@ -31,18 +31,50 @@ class Bayar_M extends Model
         $nomor = ($data['nomor'] ?? 0) + 1;
         return 'BY' . str_pad($nomor, 5, '0', STR_PAD_LEFT);
     }
-    public function databyr($email)
+
+    // Mengambil data transaksi berdasarkan pelanggan dan kode sewa
+    public function databyr($email, $kode_sewa)
     {
-        $stmt = $this->db->prepare("SELECT *
-            FROM sewa, pilih, penyewa, mobil
-            WHERE sewa.kode_sewa = pilih.kode_sewa
-            AND sewa.user_plg060 = penyewa.user_plg060
-            AND pilih.no_plat = mobil.no_plat
-            AND sewa.user_plg060 = ?
-            ORDER BY sewa.kode_sewa DESC");
-        $stmt->bind_param("s", $email);
+        $stmt = $this->db->prepare("
+            SELECT *
+            FROM sewa
+            JOIN pilih ON sewa.kode_sewa = pilih.kode_sewa
+            JOIN penyewa ON sewa.user_plg060 = penyewa.user_plg060
+            JOIN mobil ON pilih.no_plat = mobil.no_plat
+            WHERE sewa.user_plg060 = ?
+            AND sewa.kode_sewa = ?
+        ");
+
+        $stmt->bind_param("ss", $email, $kode_sewa);
         $stmt->execute();
+
         $hasil = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+
+        return $hasil;
+    }
+
+    // Simpan data pembayaran
+    public function simpanPembayaran($data)
+    {
+        $stmt = $this->db->prepare("
+            INSERT INTO bayar
+            (kode_bayar, tgl_wkt_byr, ft_byr, mtode_byr,
+                jns_byr, nominal, sttus_byr, tgl_wkt_ver, kode_sewa)
+            VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)
+        ");
+        $stmt->bind_param(
+            "sssssdss",
+            $data['kode_bayar'],
+            $data['tgl_wkt_byr'],
+            $data['ft_byr'],
+            $data['mtode_byr'],
+            $data['jns_byr'],
+            $data['nominal'],
+            $data['sttus_byr'],
+            $data['kode_sewa']
+        );
+        $hasil = $stmt->execute();
         $stmt->close();
         return $hasil;
     }
