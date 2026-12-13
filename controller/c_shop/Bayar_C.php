@@ -26,10 +26,15 @@ class Bayar_C extends Controller
         $this->load->view('layoutshop/footershop');
     }
 
+    
     public function pembayaran($kode_sewa)
     {
         $email = $this->session->userdata('EmailPlg');
-        if (!$email) {redirect('login'); exit;}
+        if (!$email) {
+            redirect('login');
+            exit;
+        }
+        // Panggil model Sewa dan Pembayaran
         $cekdata = $this->load->model('m_shop/Sewa_M');
         $sewa = $this->load->model('m_shop/Bayar_M');
         // Cek apakah pembayaran sudah pernah dilakukan
@@ -50,26 +55,21 @@ class Bayar_C extends Controller
             </script>";
             exit;
         }
-        // Cek pembayaran ganda
-        if ($bayar->cekPembayaran($kode_sewa)) {
-            echo "<script>
-                alert('Bukti pembayaran sudah pernah dikirim!');
-                window.location.href = '" .
-                    base_url('Bayar_C/daftarPembayaran') . "';
-            </script>";
-            exit;
-        }
+        // Simpan kode sewa dan kode pembayaran
         $dt['kode_sewa'] = $kode_sewa;
         $dt['kdbyr'] = $sewa->buat_kode_bayar();
-        // Hitung total biaya
+        // Hitung total biaya sewa
         $total = 0;
         foreach ($dt['dtbayar'] as $row) {
             $total += $row['hrg_sewa'] * $row['n_hari'];
         }
+        // Hitung DP 30% dan sisa pembayaran
         $dt['total_sewa'] = $total;
         $dt['dp'] = round($total * 0.30);
         $dt['sisa'] = $total - $dt['dp'];
+        // Ambil jumlah keranjang
         $dt['dtkeranjang'] = $cekdata->DataKeranjang($email);
+        // Tampilkan halaman pembayaran
         $this->load->view('layoutshop/headershop', $dt);
         $this->load->view('layoutshop/menushop');
         $this->load->view('v_master_shop/bayar_view', $dt);
