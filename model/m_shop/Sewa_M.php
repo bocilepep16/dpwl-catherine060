@@ -106,12 +106,22 @@ class Sewa_M extends Model
 
     public function DtKeranjang($email)
     {
-        $sql = "SELECT pilih.no_plat, pilih.kode_sewa, pilih.n_hari, mobil.nm_mobil, mobil.hrg_hari,
-                    mobil.ft_depan, sewa.tgl_mulai, sewa.tgl_selesai, sewa.wkt_ambil, sewa.status_sewa
+        $sql = "SELECT
+                    pilih.no_plat,
+                    pilih.kode_sewa,
+                    pilih.n_hari,
+                    mobil.nm_mobil,
+                    mobil.hrg_hari,
+                    mobil.ft_depan,
+                    sewa.tgl_mulai,
+                    sewa.tgl_selesai,
+                    sewa.wkt_ambil,
+                    sewa.status_sewa
                 FROM pilih
                 JOIN mobil ON pilih.no_plat = mobil.no_plat
                 JOIN sewa ON pilih.kode_sewa = sewa.kode_sewa
-                WHERE sewa.user_plg060 = ?";
+                WHERE sewa.user_plg060 = ?
+                AND sewa.status_sewa = 'Keranjang'";
         $stmt = $this->db->prepare($sql);
         $stmt->bind_param("s", $email);
         $stmt->execute();
