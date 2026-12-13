@@ -239,62 +239,38 @@ class Sewa_M extends Model
         $sql->execute();
         return $sql->get_result()->fetch_all(MYSQLI_ASSOC);
     }
-
     
+
     // Proses Verifikasi Transaksi
     public function verifikasi($kode_sewa)
     {
-        // Mulai transaksi database
-        $this->db->begin_transaction();
-        try {
-            // 1. Ubah status transaksi menjadi Verifikasi
-            $sql1 = $this->db->prepare("
-                UPDATE sewa
-                SET status_sewa = 'Verifikasi'
-                WHERE kode_sewa = ?
-                AND status_sewa = 'Diajukan'
-            ");
-            if (!$sql1) {
-                throw new Exception($this->db->error);
-            }
-            $sql1->bind_param("s", $kode_sewa);
-            $sql1->execute();
-            // Pastikan transaksi berhasil diperbarui
-            if ($sql1->affected_rows !== 1) {
-                $sql1->close();
-                throw new Exception("Transaksi tidak ditemukan atau sudah diverifikasi.");
-            }
-            $sql1->close();
-            // 2. Ubah status mobil yang terkait menjadi Disewa
-            $sql2 = $this->db->prepare("
-                UPDATE mobil
-                SET status_unit = 'Disewa'
-                WHERE no_plat IN (
-                    SELECT no_plat
-                    FROM pilih
-                    WHERE kode_sewa = ?
-                )
-            ");
-            if (!$sql2) {
-                throw new Exception($this->db->error);
-            }
-            $sql2->bind_param("s", $kode_sewa);
-            $sql2->execute();
-            $jumlah_mobil = $sql2->affected_rows;
-            $sql2->close();
-            // Pastikan ada mobil yang diperbarui
-            if ($jumlah_mobil < 1) {
-                throw new Exception("Data mobil pada transaksi tidak ditemukan.");
-            }
-            // 3. Simpan semua perubahan
-            $this->db->commit();
-            return true;
-        } catch (Exception $e) {
-            // Batalkan semua perubahan jika terjadi kesalahan
-            $this->db->rollback();
-            error_log("Gagal verifikasi sewa: " . $e->getMessage());
-            return false;
-        }
+        $sql = $this->db->prepare("
+            UPDATE sewa
+            SET status_sewa = 'Verifikasi'
+            WHERE kode_sewa = ?
+            AND status_sewa = 'Diajukan'
+        ");
+        $sql->bind_param("s", $kode_sewa);
+        $sql->execute();
+        $hasil = $sql->affected_rows;
+        $sql->close();
+        return $hasil;
+    }
+
+    // Proses Batal Verifikasi
+    public function batalverifikasi($kode_sewa)
+    {
+        $sql = $this->db->prepare("
+            UPDATE sewa
+            SET status_sewa = 'Diajukan'
+            WHERE kode_sewa = ?
+            AND status_sewa = 'Verifikasi'
+        ");
+        $sql->bind_param("s", $kode_sewa);
+        $sql->execute();
+        $hasil = $sql->affected_rows;
+        $sql->close();
+        return $hasil;
     }
 
     public function riwayat_sewa($email)
