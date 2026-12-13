@@ -9,6 +9,7 @@ if ($ada_keranjang) {
     $tgl_selesai = $datakeranjang[0]['tgl_selesai'];
     $wkt_ambil   = $datakeranjang[0]['wkt_ambil'];
     $status_sewa = $datakeranjang[0]['status_sewa'];
+    $wkt_ambil_input = date('Y-m-d\TH:i', strtotime($wkt_ambil));
 }
 ?>
 <div class="container-fluid">
@@ -65,14 +66,25 @@ if ($ada_keranjang) {
                                         required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label>Waktu pengambilan</label>
-                                     <input type="datetime-local"
+                                    <label>Waktu Pengambilan</label>
+                                    <div class="input-group">
+                                        <!-- Tanggal otomatis dan tidak bisa diedit -->
+                                        <input type="date"
+                                            id="tanggal_pengambilan"
+                                            class="form-control"
+                                            value="<?= htmlspecialchars($tgl_mulai); ?>"
+                                            readonly>
+                                        <!-- Jam tetap bisa diatur -->
+                                        <input type="time"
+                                            id="jam_pengambilan"
+                                            class="form-control"
+                                            value="<?= date('H:i', strtotime($wkt_ambil)); ?>"
+                                            required>
+                                    </div>
+                                    <!-- Data yang dikirim ke PHP -->
+                                    <input type="hidden"
                                         name="wkt_ambil"
-                                        id="wkt_ambil"
-                                        value="<?= $wkt_ambil; ?>"
-                                        min="<?= $tgl_mulai; ?>"
-                                        class="form-control"
-                                        required>
+                                        id="wkt_ambil">
                                 </div>
 
                                 </div>

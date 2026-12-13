@@ -30,6 +30,12 @@
                     <?= date('d M Y', strtotime($tgl_selesai)) ?>
                 </div>
             </div>
+            <?php
+            // Ambil jam pengambilan sebelumnya
+            $jam_ambil = date('H:i', strtotime($wkt_ambil));
+            // Gabungkan tanggal mulai dengan jam pengambilan
+            $wkt_ambil = date('Y-m-d', strtotime($tgl_mulai)) . ' ' . $jam_ambil;
+            ?>
             <div class="row mb-2">
                 <div class="col-md-4 font-weight-bold">Waktu Pengambilan</div>
                 <div class="col-md-8">
