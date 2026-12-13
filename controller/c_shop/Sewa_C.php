@@ -109,18 +109,32 @@ class Sewa_C extends Controller
         $kode_sewa   = $_POST['kode_sewa'] ?? '';
         $tgl_mulai   = $_POST['tgl_mulai'] ?? '';
         $tgl_selesai = $_POST['tgl_selesai'] ?? '';
-        $wkt_ambil   = $_POST['wkt_ambil'] ?? '';
+        $jam_ambil   = $_POST['jam_ambil'] ?? '';
+
         // Validasi format tanggal
-        $mulai   = DateTime::createFromFormat('Y-m-d', $tgl_mulai);
-        $selesai = DateTime::createFromFormat('Y-m-d', $tgl_selesai);
-        // Hitung lama sewa berdasarkan selisih tanggal
-        $n_hari = $mulai->diff($selesai)->days;
-        // Jika tanggal sama, dianggap menyewa minimal 1 hari
-        if ($n_hari < 1) {
-            $n_hari = 1;
+        $mulai = DateTime::createFromFormat('!Y-m-d', $tgl_mulai);
+        $selesai = DateTime::createFromFormat('!Y-m-d', $tgl_selesai);
+
+        if (
+            !$mulai ||
+            !$selesai ||
+            $mulai->format('Y-m-d') !== $tgl_mulai ||
+            $selesai->format('Y-m-d') !== $tgl_selesai ||
+            $selesai < $mulai ||
+            !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $jam_ambil)
+        ) {
+            $this->session->set_flashdata(
+                'pesan',
+                'Tanggal atau jam tidak valid!'
+            );
+
+            redirect('Sewa_C/keranjang');
+            exit;
         }
-        // Ubah format datetime-local menjadi format MySQL
-        $wkt_ambil = str_replace('T', ' ', $wkt_ambil);
+        // Hitung durasi sewa
+        $n_hari = max(1, $mulai->diff($selesai)->days);
+        // Tanggal pengambilan mengikuti tanggal mulai
+        $wkt_ambil = $tgl_mulai . ' ' . $jam_ambil . ':00';
         $model = $this->load->model('m_shop/Sewa_M');
         $data = [
             'kode_sewa'   => $kode_sewa,
@@ -131,9 +145,15 @@ class Sewa_C extends Controller
         ];
         $hasil = $model->UpdateKeranjang($data);
         if ($hasil) {
-            $this->session->set_flashdata('pesan', 'Keranjang berhasil diperbarui...');
+            $this->session->set_flashdata(
+                'pesan',
+                'Keranjang berhasil diperbarui!'
+            );
         } else {
-            $this->session->set_flashdata('pesan', 'Keranjang gagal diperbarui...');
+            $this->session->set_flashdata(
+                'pesan',
+                'Keranjang gagal diperbarui!'
+            );
         }
         redirect('Sewa_C/keranjang');
     }

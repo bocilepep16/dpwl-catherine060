@@ -52,7 +52,7 @@ if ($ada_keranjang) {
                                     <input type="date"
                                         name="tgl_mulai"
                                         class="form-control"
-                                        value="<?= $tgl_mulai; ?>"
+                                        value="<?= htmlspecialchars($tgl_mulai); ?>"
                                         min="<?= date('Y-m-d'); ?>"
                                         required>
                                 </div>
@@ -66,25 +66,23 @@ if ($ada_keranjang) {
                                         required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label>Waktu Pengambilan</label>
-                                    <div class="input-group">
-                                        <!-- Tanggal otomatis dan tidak bisa diedit -->
-                                        <input type="date"
-                                            id="tanggal_pengambilan"
-                                            class="form-control"
-                                            value="<?= htmlspecialchars($tgl_mulai); ?>"
-                                            readonly>
-                                        <!-- Jam tetap bisa diatur -->
-                                        <input type="time"
-                                            id="jam_pengambilan"
-                                            class="form-control"
-                                            value="<?= date('H:i', strtotime($wkt_ambil)); ?>"
-                                            required>
-                                    </div>
-                                    <!-- Data yang dikirim ke PHP -->
-                                    <input type="hidden"
-                                        name="wkt_ambil"
-                                        id="wkt_ambil">
+                                <label>Waktu Pengambilan</label>
+
+                                <div class="input-group">
+                                     <!-- Tanggal mengikuti tanggal mulai -->
+                                    <input type="date"
+                                        class="form-control"
+                                        value="<?= htmlspecialchars($tgl_mulai); ?>"
+                                        readonly>
+
+                                    <!-- Jam bisa diubah -->
+                                    <input type="time"
+                                        name="jam_ambil"
+                                        class="form-control"
+                                        value="<?= !empty($wkt_ambil) 
+                                            ? date('H:i', strtotime($wkt_ambil)) 
+                                            : '08:00'; ?>"
+                                        required>
                                 </div>
 
                                 </div>
