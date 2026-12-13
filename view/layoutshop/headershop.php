@@ -91,16 +91,19 @@
                     <span class="badge"><?= $dtkeranjang ?></span>
                 </a>
             </div>
-           <div class="col-lg-12 text-right">
-                <?php if (!empty($EmPlg)) { 
-                    echo '<i>Selamat Datang, ' . $NmPlg . '</i>';?>
-                    <a href="<?= base_url('Login_C/keluar') ?>" class="btn btn-info">Logout</a>
+            <div class="col-lg-12 text-right">
+                <?php if (!empty($EmPlg)) { ?>
+                    <i>Selamat Datang, <?= htmlspecialchars($NmPlg ?? '', ENT_QUOTES, 'UTF-8') ?></i>
+                    <a href="<?= base_url('Login_C/keluar') ?>" class="btn btn-info">
+                        Logout
+                    </a>
                 <?php } else { ?>
-                    <i>Noname</i> <a href="<?= base_url('Login_C/penyewa') ?>" class="btn btn-info">Login</a>
-                <?php
-                }
-                ?>
-           </div>
+                    <i>Noname</i>
+                    <a href="<?= base_url('Login_C/penyewa') ?>" class="btn btn-info">
+                        Login
+                    </a>
+                <?php } ?>
+            </div>
         </div>
     </div>
     <!-- Topbar End -->
