@@ -52,9 +52,9 @@
                                                     <?= date('d M Y', strtotime($s['tgl_wkt_byr'])) ?>
                                                 </td>
                                                 <td>
-                                                    <?= htmlspecialchars($s['nm_lngkp']) ?>
+                                                    <?= htmlspecialchars($s['nm_lngkp060']) ?>
                                                     <br>
-                                                    <?= htmlspecialchars($s['no_hp']) ?>
+                                                    <?= htmlspecialchars($s['no_hp060']) ?>
                                                 </td>
                                                 <td>
                                                     <?= nl2br(
