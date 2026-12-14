@@ -53,30 +53,16 @@ class Bayar_M extends Model
 
         return $hasil;
     }
-
     
     public function simpanPembayaran($data)
     {
-        // Mulai transaksi database
-        $this->db->begin_transaction();
-        // Cek pembayaran ganda
-        if ($this->cekPembayaran($data['kode_sewa'])) {
-            $this->db->rollback();
-            return false;
-        }
-        // Simpan data pembayaran ke tabel bayar
-        $stmt = $this->db->prepare("
-            INSERT INTO bayar
+        $stmt = $this->db->prepare("INSERT INTO bayar
             (kode_bayar, tgl_wkt_byr, ft_byr, mtode_byr,
             jns_byr, nominal, sttus_byr, tgl_wkt_ver, kode_sewa)
-            VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)
-        ");
-        if (!$stmt) {
-            $this->db->rollback();
-            return false;
-        }
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+
         $stmt->bind_param(
-            "sssssdss",
+            "sssssssss",
             $data['kode_bayar'],
             $data['tgl_wkt_byr'],
             $data['ft_byr'],
@@ -84,17 +70,24 @@ class Bayar_M extends Model
             $data['jns_byr'],
             $data['nominal'],
             $data['sttus_byr'],
+            $data['tgl_wkt_ver'],
             $data['kode_sewa']
         );
-        if (!$stmt->execute()) {
-            $stmt->close();
-            $this->db->rollback();
-            return false;
-        }
+
+        $hasil = $stmt->execute();
         $stmt->close();
-        // Simpan perubahan
-        $this->db->commit();
-        return true;
+        // Update tabel sewa
+        $stmt1 = $this->db->prepare(
+            "UPDATE sewa SET status_sewa = ? WHERE kode_sewa = ?"
+        );
+        $stmt1->bind_param(
+            "ss",
+            $data['jns_byr'],
+            $data['kode_sewa']
+        );
+        $stmt1->execute();
+        $stmt1->close();
+        return $hasil;
     }
 
 
@@ -112,5 +105,67 @@ class Bayar_M extends Model
         $hasil = $stmt->get_result()->num_rows;
         $stmt->close();
         return $hasil > 0;
+    }
+
+    // Mengambil status pembayaran berdasarkan kode sewa
+    public function statusPembayaran($kode_sewa)
+    {
+        $stmt = $this->db->prepare("
+            SELECT jns_byr, sttus_byr
+            FROM bayar
+            WHERE kode_sewa = ?
+            ORDER BY tgl_wkt_byr DESC
+            LIMIT 1
+        ");
+
+        $stmt->bind_param("s", $kode_sewa);
+        $stmt->execute();
+        $hasil = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        // Jika belum ada pembayaran
+        if (!$hasil) {
+            return null;
+        }
+        $jenis = strtolower(trim($hasil['jns_byr']));
+        $status = strtolower(trim($hasil['sttus_byr']));
+        // Jika pembayaran sudah terverifikasi
+        if ($status == 'terverifikasi') {
+
+            if ($jenis == 'dp') {
+                return [
+                    'status_tampilan' => 'DP - Terverifikasi',
+                    'status_aksi' => 'DP'
+                ];
+            }
+
+            if ($jenis == 'pelunasan') {
+                return [
+                    'status_tampilan' => 'Lunas - Terverifikasi',
+                    'status_aksi' => 'Lunas'
+                ];
+            }
+        }
+        // Jika pembayaran masih menunggu verifikasi
+        if ($status == 'menunggu verifikasi') {
+
+            return [
+                'status_tampilan' => strtoupper($jenis) .
+                    ' - Menunggu Verifikasi',
+                'status_aksi' => 'Menunggu Verifikasi'
+            ];
+        }
+        // Jika pembayaran ditolak
+        if ($status == 'ditolak') {
+
+            return [
+                'status_tampilan' => strtoupper($jenis) .
+                    ' - Ditolak',
+                'status_aksi' => 'Ditolak'
+            ];
+        }
+        return [
+            'status_tampilan' => $hasil['sttus_byr'],
+            'status_aksi' => 'Menunggu Verifikasi'
+        ];
     }
 }
