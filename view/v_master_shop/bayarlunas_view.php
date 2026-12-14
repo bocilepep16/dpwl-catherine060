@@ -26,13 +26,13 @@
                             <tr>
                                 <td>Nama Penyewa</td>
                                 <td>
-                                    <?= htmlspecialchars($dtbayar[0]['nm_lngkp']) ?>
+                                    <?= htmlspecialchars($dtbayar[0]['nm_lngkp060']) ?>
                                 </td>
                             </tr>
                             <tr>
                                 <td>Nomor HP</td>
                                 <td>
-                                    <?= htmlspecialchars($dtbayar[0]['no_hp']) ?>
+                                    <?= htmlspecialchars($dtbayar[0]['no_hp060']) ?>
                                 </td>
                             </tr>
                             <tr>
