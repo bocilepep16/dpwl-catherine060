@@ -310,6 +310,65 @@ class Sewa_M extends Model
         $sql->close();
         return $hasil;
     }
+
+    public function databayar()
+    {
+        $sql = "SELECT
+            b.kode_bayar,
+            b.tgl_wkt_byr,
+            b.ft_byr,
+            b.mtode_byr,
+            b.jns_byr,
+            b.nominal,
+            b.sttus_byr,
+            b.tgl_wkt_ver,
+            s.kode_sewa,
+            s.tgl_mulai,
+            s.tgl_selesai,
+            s.wkt_ambil,
+            s.status_sewa,
+            p.nm_lngkp,
+            p.no_hp,
+            GROUP_CONCAT(
+                DISTINCT CONCAT(pi.no_plat, ' - ', m.nm_mobil)
+                SEPARATOR '<br>'
+            ) AS daftar_mobil,
+            SUM(pi.hrg_sewa * pi.n_hari) AS total_sewa,
+            SUM(pi.hrg_sewa * pi.n_hari) * 0.30 AS dp,
+            SUM(pi.hrg_sewa * pi.n_hari) * 0.70 AS sisa
+        FROM bayar b
+        JOIN sewa s
+            ON b.kode_sewa = s.kode_sewa
+        JOIN penyewa p
+            ON s.user_plg = p.user_plg
+        JOIN pilih pi
+            ON s.kode_sewa = pi.kode_sewa
+        JOIN mobil m
+            ON pi.no_plat = m.no_plat
+        GROUP BY
+            b.kode_bayar,
+            b.tgl_wkt_byr,
+            b.ft_byr,
+            b.mtode_byr,
+            b.jns_byr,
+            b.nominal,
+            b.sttus_byr,
+            b.tgl_wkt_ver,
+            s.kode_sewa,
+            s.tgl_mulai,
+            s.tgl_selesai,
+            s.wkt_ambil,
+            s.status_sewa,
+            p.nm_lngkp,
+            p.no_hp
+        ORDER BY b.kode_bayar DESC";
+        $hasil = $this->db->query($sql);
+        if (!$hasil) {
+            return false;
+        }
+        return $hasil->fetch_all(MYSQLI_ASSOC);
+    }
+
 }
 
 
