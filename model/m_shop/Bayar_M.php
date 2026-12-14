@@ -168,4 +168,19 @@ class Bayar_M extends Model
             'status_aksi' => 'Menunggu Verifikasi'
         ];
     }
+
+    public function ver_bayar($kode_bayar)
+    {
+        $sql = "UPDATE bayar
+                SET sttus_byr = 'Lunas'
+                WHERE kode_bayar = ?";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bind_param("s", $kode_bayar);
+
+        $hasil = $stmt->execute();
+        $stmt->close();
+
+        return $hasil;
+    }
 }
