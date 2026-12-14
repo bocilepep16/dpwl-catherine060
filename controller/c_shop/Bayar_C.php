@@ -204,7 +204,7 @@ class Bayar_C extends Controller
             exit;
         }
 
-        public function pelunasan()
+        public function pelunasan($kode_sewa)
         {
             // Cek login pelanggan
             $email = $this->session->userdata('EmailPlg');
@@ -212,39 +212,56 @@ class Bayar_C extends Controller
             if (!$email) {
                 echo "<script>
                     alert('Silakan login terlebih dahulu!');
-                    window.history.back();
+                    window.location.href='" . base_url('login') . "';
                 </script>";
                 exit;
             }
 
-            $cekdata = $this->load->model('m_shop/sewa_M');
+            // Panggil model
+            $cekdata = $this->load->model('m_shop/Sewa_M');
             $sewa = $this->load->model('m_shop/Bayar_M');
 
-            $dt['kdbyr'] = $sewa->buat_kode_bayar();
-
+            // Ambil data berdasarkan email dan kode sewa
             $dt['dtbayar'] = $sewa->databyr(
-                $this->session->userdata('EmailPlg')
+                $email,
+                $kode_sewa
             );
 
-            $total = 0;
-
-            foreach ($dt['dtbayar'] as $row) {
-                $total = $total + ($row['hrg_sewa'] * $row['n_hari']);
+            // Pastikan transaksi ditemukan
+            if (empty($dt['dtbayar'])) {
+                echo "<script>
+                    alert('Data transaksi tidak ditemukan!');
+                    window.location.href='" .
+                        base_url('Bayar_C/daftarPembayaran') . "';
+                </script>";
+                exit;
             }
 
+            // Simpan kode sewa
+            $dt['kode_sewa'] = $kode_sewa;
+            // Buat kode pembayaran
+            $dt['kdbyr'] = $sewa->buat_kode_bayar();
+            // Hitung total biaya sewa
+            $total = 0;
+            
+            foreach ($dt['dtbayar'] as $row) {
+                $total += $row['hrg_sewa'] * $row['n_hari'];
+            }
+            // Hitung DP dan sisa pembayaran
             $dt['total_sewa'] = $total;
-            $dt['dp'] = $total * (30 / 100);
+            $dt['dp'] = round($total * 0.30);
             $dt['sisa'] = $total - $dt['dp'];
 
-            $dt['dtkeranjang'] = $cekdata->DataKeranjang(
-                $this->session->userdata('EmailPlg')
-            );
+            // Ambil jumlah keranjang
+            $dt['dtkeranjang'] = $cekdata->DataKeranjang($email);
 
+            // Tampilkan halaman pelunasan
             $this->load->view('layoutshop/headershop', $dt);
             $this->load->view('layoutshop/menushop');
             $this->load->view('v_master_shop/bayarlunas_view', $dt);
             $this->load->view('layoutshop/footershop');
         }
+
 
         public function simpanlunas($kode_sewa)
         {
