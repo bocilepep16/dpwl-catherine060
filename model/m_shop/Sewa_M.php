@@ -340,7 +340,7 @@ class Sewa_M extends Model
         JOIN sewa s
             ON b.kode_sewa = s.kode_sewa
         JOIN penyewa p
-            ON s.user_plg = p.user_plg
+            ON s.user_plg060 = p.user_plg060
         JOIN pilih pi
             ON s.kode_sewa = pi.kode_sewa
         JOIN mobil m
