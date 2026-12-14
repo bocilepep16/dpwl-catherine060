@@ -13,10 +13,34 @@ class Bayar_C extends Controller
             </script>";
             exit;
         }
-        // Panggil Model Sewa
+        // Panggil Model Sewa dan Pembayaran
         $sewa = $this->load->model('m_shop/Sewa_M');
+        $bayar = $this->load->model('m_shop/Bayar_M');
         // Ambil riwayat penyewaan pelanggan
         $dt['riwayat_sewa'] = $sewa->riwayat_sewa($email);
+        // Sesuaikan status berdasarkan tabel bayar
+        foreach ($dt['riwayat_sewa'] as &$s) {
+
+            $pembayaran = $bayar->statusPembayaran(
+                $s['kode_sewa']
+            );
+
+            // Jika sudah ada pembayaran
+            if ($pembayaran !== null) {
+                // Status untuk ditampilkan
+                $s['status_tampilan'] =
+                    $pembayaran['status_tampilan'];
+                // Status untuk kondisi tombol
+                $s['status_sewa'] =
+                    $pembayaran['status_aksi'];
+
+            } else {
+                // Jika belum ada pembayaran,
+                // gunakan status asli dari tabel sewa
+                $s['status_tampilan'] = $s['status_sewa'];
+            }
+        }
+        unset($s);
         // Ambil jumlah keranjang
         $dt['dtkeranjang'] = $sewa->DataKeranjang($email);
         // Tampilkan halaman pelanggan
@@ -26,7 +50,7 @@ class Bayar_C extends Controller
         $this->load->view('layoutshop/footershop');
     }
 
-    
+
     public function pembayaran($kode_sewa)
     {
         $email = $this->session->userdata('EmailPlg');
@@ -178,5 +202,47 @@ class Bayar_C extends Controller
                 </script>";
             }
             exit;
+        }
+
+        public function pelunasan()
+        {
+            // Cek login pelanggan
+            $email = $this->session->userdata('EmailPlg');
+
+            if (!$email) {
+                echo "<script>
+                    alert('Silakan login terlebih dahulu!');
+                    window.history.back();
+                </script>";
+                exit;
+            }
+
+            $cekdata = $this->load->model('m_shop/sewa_M');
+            $sewa = $this->load->model('m_shop/Bayar_M');
+
+            $dt['kdbyr'] = $sewa->buat_kode_bayar();
+
+            $dt['dtbayar'] = $sewa->databyr(
+                $this->session->userdata('EmailPlg')
+            );
+
+            $total = 0;
+
+            foreach ($dt['dtbayar'] as $row) {
+                $total = $total + ($row['hrg_sewa'] * $row['n_hari']);
+            }
+
+            $dt['total_sewa'] = $total;
+            $dt['dp'] = $total * (30 / 100);
+            $dt['sisa'] = $total - $dt['dp'];
+
+            $dt['dtkeranjang'] = $cekdata->DataKeranjang(
+                $this->session->userdata('EmailPlg')
+            );
+
+            $this->load->view('layoutshop/headershop', $dt);
+            $this->load->view('layoutshop/menushop');
+            $this->load->view('v_master_shop/bayarlunas_view', $dt);
+            $this->load->view('layoutshop/footershop');
         }
 }
