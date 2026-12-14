@@ -327,8 +327,8 @@ class Sewa_M extends Model
             s.tgl_selesai,
             s.wkt_ambil,
             s.status_sewa,
-            p.nm_lngkp,
-            p.no_hp,
+            p.nm_lngkp060,
+            p.no_hp060,
             GROUP_CONCAT(
                 DISTINCT CONCAT(pi.no_plat, ' - ', m.nm_mobil)
                 SEPARATOR '<br>'
@@ -359,8 +359,8 @@ class Sewa_M extends Model
             s.tgl_selesai,
             s.wkt_ambil,
             s.status_sewa,
-            p.nm_lngkp,
-            p.no_hp
+            p.nm_lngkp060,
+            p.no_hp060
         ORDER BY b.kode_bayar DESC";
         $hasil = $this->db->query($sql);
         if (!$hasil) {
