@@ -305,4 +305,27 @@ class Bayar_C extends Controller
                 echo "<script>alert('Gagal menyimpan pembayaran');window.history.back();</script>";
             }
         }
+
+    public function verifikasi_bayar($kode_bayar)
+    {
+        $sewa = $this->load->model('m_shop/Bayar_M');
+        $hasil = $sewa->ver_bayar($kode_bayar);
+
+        if ($hasil) {
+            echo "<script>
+                alert('Status transaksi berhasil diperbarui!');
+                window.location.href = '" .
+                    base_url('Sewa_C/data_bayar') . "';
+            </script>";
+        } else {
+            echo "<script>
+                alert('Gagal memperbarui status transaksi!');
+                window.location.href = '" .
+                    base_url('Sewa_C/data_bayar') . "';
+            </script>";
+        }
+
+        exit;
+    }
+
 }
