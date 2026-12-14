@@ -122,15 +122,19 @@ class Bayar_M extends Model
         $stmt->execute();
         $hasil = $stmt->get_result()->fetch_assoc();
         $stmt->close();
-        // Jika belum ada pembayaran
+
         if (!$hasil) {
             return null;
         }
         $jenis = strtolower(trim($hasil['jns_byr']));
         $status = strtolower(trim($hasil['sttus_byr']));
-        // Jika pembayaran sudah terverifikasi
-        if ($status == 'terverifikasi') {
 
+        // Pembayaran sudah diverifikasi admin
+        // Mendukung status lama Lunas dan status baru Terverifikasi
+        if (
+            $status == 'terverifikasi' ||
+            $status == 'lunas'
+        ) {
             if ($jenis == 'dp') {
                 return [
                     'status_tampilan' => 'DP - Terverifikasi',
@@ -140,12 +144,13 @@ class Bayar_M extends Model
 
             if ($jenis == 'pelunasan') {
                 return [
-                    'status_tampilan' => 'Lunas - Terverifikasi',
+                    'status_tampilan' => 'Lunas',
                     'status_aksi' => 'Lunas'
                 ];
             }
         }
-        // Jika pembayaran masih menunggu verifikasi
+
+        // Pembayaran masih menunggu verifikasi
         if ($status == 'menunggu verifikasi') {
 
             return [
@@ -154,7 +159,8 @@ class Bayar_M extends Model
                 'status_aksi' => 'Menunggu Verifikasi'
             ];
         }
-        // Jika pembayaran ditolak
+
+        // Pembayaran ditolak
         if ($status == 'ditolak') {
 
             return [
@@ -163,24 +169,33 @@ class Bayar_M extends Model
                 'status_aksi' => 'Ditolak'
             ];
         }
+
         return [
             'status_tampilan' => $hasil['sttus_byr'],
             'status_aksi' => 'Menunggu Verifikasi'
         ];
     }
 
+    // Proses Verifikasi Pembayaran oleh Admin
     public function ver_bayar($kode_bayar)
     {
         $sql = "UPDATE bayar
-                SET sttus_byr = 'Lunas'
-                WHERE kode_bayar = ?";
+                SET sttus_byr = 'Terverifikasi',
+                    tgl_wkt_ver = NOW()
+                WHERE kode_bayar = ?
+                AND sttus_byr = 'Menunggu Verifikasi'";
 
         $stmt = $this->db->prepare($sql);
+        if (!$stmt) {
+            return false;
+        }
         $stmt->bind_param("s", $kode_bayar);
-
+        
         $hasil = $stmt->execute();
+        // Pastikan ada data yang benar-benar diperbarui
+        $berhasil = $hasil && $stmt->affected_rows > 0;
         $stmt->close();
-
-        return $hasil;
+        return $berhasil;
     }
+
 }
