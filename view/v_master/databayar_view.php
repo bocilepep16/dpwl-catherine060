@@ -35,7 +35,7 @@
                                     <tr>
                                         <th>No.</th>
                                         <th>Kode Pembayaran</th>
-                                        <th>Data Pemyewa</th>
+                                        <th>Data Penyewa</th>
                                         <th>Mobil yang disewa</th>
                                         <th>Status bayar</th>
                                         <th>Aksi</th>
