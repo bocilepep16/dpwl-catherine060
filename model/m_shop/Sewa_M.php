@@ -237,7 +237,9 @@ class Sewa_M extends Model
             ORDER BY s.tgl_mulai DESC
         ");
         $sql->execute();
-        return $sql->get_result()->fetch_all(MYSQLI_ASSOC);
+        $hasil = $sql->get_result()->fetch_all(MYSQLI_ASSOC);
+        $sql->close();
+        return $hasil;
     }
     
 
