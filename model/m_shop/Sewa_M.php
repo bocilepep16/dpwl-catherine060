@@ -201,7 +201,7 @@ class Sewa_M extends Model
         return $hasil;
     }
 
-     public function datasewa()
+    public function datasewa()
     {
         $sql = $this->db->prepare("
             SELECT
@@ -224,7 +224,7 @@ class Sewa_M extends Model
                 ON s.kode_sewa = pi.kode_sewa
             LEFT JOIN mobil m
                 ON pi.no_plat = m.no_plat
-            WHERE s.status_sewa IN ('Diajukan', 'Verifikasi')
+            WHERE s.status_sewa NOT IN ('Keranjang', 'Dikembalikan')
             GROUP BY
                 s.kode_sewa,
                 s.tgl_mulai,
