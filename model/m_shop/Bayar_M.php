@@ -56,13 +56,27 @@ class Bayar_M extends Model
     
     public function simpanPembayaran($data)
     {
-        $stmt = $this->db->prepare("INSERT INTO bayar
-            (kode_bayar, tgl_wkt_byr, ft_byr, mtode_byr,
-            jns_byr, nominal, sttus_byr, tgl_wkt_ver, kode_sewa)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-
+        // Simpan pembayaran ke tabel bayar
+        $stmt = $this->db->prepare("
+            INSERT INTO bayar
+            (
+                kode_bayar,
+                tgl_wkt_byr,
+                ft_byr,
+                mtode_byr,
+                jns_byr,
+                nominal,
+                sttus_byr,
+                tgl_wkt_ver,
+                kode_sewa
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ");
+        if (!$stmt) {
+            return false;
+        }
         $stmt->bind_param(
-            "sssssssss",
+            "sssssdsss",
             $data['kode_bayar'],
             $data['tgl_wkt_byr'],
             $data['ft_byr'],
@@ -76,17 +90,7 @@ class Bayar_M extends Model
 
         $hasil = $stmt->execute();
         $stmt->close();
-        // Update tabel sewa
-        $stmt1 = $this->db->prepare(
-            "UPDATE sewa SET status_sewa = ? WHERE kode_sewa = ?"
-        );
-        $stmt1->bind_param(
-            "ss",
-            $data['jns_byr'],
-            $data['kode_sewa']
-        );
-        $stmt1->execute();
-        $stmt1->close();
+
         return $hasil;
     }
 
@@ -176,26 +180,60 @@ class Bayar_M extends Model
         ];
     }
 
-    // Proses Verifikasi Pembayaran oleh Admin
+
     public function ver_bayar($kode_bayar)
     {
-        $sql = "UPDATE bayar
-                SET sttus_byr = 'Terverifikasi',
-                    tgl_wkt_ver = NOW()
-                WHERE kode_bayar = ?
-                AND sttus_byr = 'Menunggu Verifikasi'";
+        // Memulai transaksi database
+        $this->db->begin_transaction();
 
-        $stmt = $this->db->prepare($sql);
+        // Update status pembayaran
+        $stmt = $this->db->prepare("
+            UPDATE bayar
+            SET sttus_byr = 'Terverifikasi',
+                tgl_wkt_ver = NOW()
+            WHERE kode_bayar = ?
+            AND sttus_byr = 'Menunggu Verifikasi'
+        ");
         if (!$stmt) {
+            $this->db->rollback();
             return false;
         }
         $stmt->bind_param("s", $kode_bayar);
-        
-        $hasil = $stmt->execute();
-        // Pastikan ada data yang benar-benar diperbarui
-        $berhasil = $hasil && $stmt->affected_rows > 0;
+        if (!$stmt->execute() || $stmt->affected_rows < 1) {
+            $stmt->close();
+            $this->db->rollback();
+            return false;
+        }
         $stmt->close();
-        return $berhasil;
+        // Ubah status mobil menjadi Disewa
+        // Hanya jika pembayaran yang diverifikasi adalah DP
+        $stmt1 = $this->db->prepare("
+            UPDATE mobil m
+            INNER JOIN pilih p
+                ON m.no_plat = p.no_plat
+            INNER JOIN bayar b
+                ON p.kode_sewa = b.kode_sewa
+            SET m.status_unit = 'Disewa'
+            WHERE b.kode_bayar = ?
+            AND b.jns_byr = 'DP'
+            AND b.sttus_byr = 'Terverifikasi'
+        ");
+
+        if (!$stmt1) {
+            $this->db->rollback();
+            return false;
+        }
+
+        $stmt1->bind_param("s", $kode_bayar);
+        if (!$stmt1->execute()) {
+            $stmt1->close();
+            $this->db->rollback();
+            return false;
+        }
+        $stmt1->close();
+        // Simpan seluruh perubahan
+        $this->db->commit();
+        return true;
     }
 
 }
