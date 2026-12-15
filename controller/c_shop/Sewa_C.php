@@ -161,26 +161,65 @@ class Sewa_C extends Controller
     public function checkout($kode_sewa)
     {
         $model = $this->load->model('m_shop/Sewa_M');
+        // Ambil data checkout
         $dt['dtcheckout'] = $model->datacheckout($kode_sewa);
+        // Periksa apakah data ditemukan
+        if (empty($dt['dtcheckout'])) {
+            echo "<script>
+                alert('Data transaksi tidak ditemukan!');
+                window.location.href = '" . base_url('Sewa_C/keranjang') . "';
+            </script>";
+            exit;
+        }
+        // Ambil data transaksi pertama
         $sewa = $dt['dtcheckout'][0];
-        $dt['kode_sewa'] = $sewa['kode_sewa'];
-        $dt['tgl_mulai'] = $sewa['tgl_mulai'];
+        $dt['kode_sewa']   = $sewa['kode_sewa'];
+        $dt['tgl_mulai']   = $sewa['tgl_mulai'];
         $dt['tgl_selesai'] = $sewa['tgl_selesai'];
-        $dt['wkt_ambil'] = $sewa['wkt_ambil'];
+        $dt['wkt_ambil']   = $sewa['wkt_ambil'];
+        // Hitung total pembayaran
         $total_sewa = 0;
         foreach ($dt['dtcheckout'] as $m) {
             $subtotal = $m['hrg_sewa'] * $m['n_hari'];
             $total_sewa += $subtotal;
         }
-        $cekdata = $this->load->model('m_shop/sewa_M');
+        
         $dt['total_sewa'] = $total_sewa;
         $dt['dp'] = $total_sewa * 0.30;
         $dt['sisa'] = $total_sewa - $dt['dp'];
-        $dt['dtkeranjang'] = $cekdata->DataKeranjang($this->session->userdata('EmailPlg'));
+        // Ambil data keranjang
+        $dt['dtkeranjang'] = $model->DataKeranjang(
+            $this->session->userdata('EmailPlg')
+        );
+
+        // Tampilkan halaman
         $this->load->view('layoutshop/headershop', $dt);
         $this->load->view('layoutshop/menushop');
         $this->load->view('v_master_shop/checkout_view', $dt);
         $this->load->view('layoutshop/footershop');
+    }
+
+    public function checkout_keranjang()
+    {
+        // Ambil email pelanggan dari session
+        $email = $this->session->userdata('EmailPlg');
+        if (!$email) {
+            redirect('login');
+            exit;
+        }
+        // Ambil model penyewaan
+        $model = $this->load->model('m_shop/Sewa_M');
+        // Cari kode transaksi pelanggan
+        $kode_sewa = $model->CekTransaksi($email);
+        if (!$kode_sewa) {
+            echo "<script>
+                alert('Keranjang masih kosong!');
+                window.location.href = '" . base_url('Sewa_C/keranjang') . "';
+            </script>";
+            exit;
+        }
+        // Arahkan ke halaman checkout
+        redirect('Sewa_C/checkout/' . $kode_sewa);
     }
 
     public function ajukantransaksi($kode_sewa = null)
