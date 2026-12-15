@@ -129,14 +129,54 @@ class Sewa_M extends Model
         $stmt->close();
         return $hasil;
     }
-
+ 
     public function HapusDtKeranjang($no_plat, $kode_sewa)
     {
-        $dtmobil = $this->db->prepare("DELETE FROM pilih WHERE no_plat = ? and kode_sewa = ?");
-        $dtmobil->bind_param("ss", $no_plat, $kode_sewa);
-        $hasil = $dtmobil->execute();
-        $dtmobil->close();
-        return $hasil;
+        // Mulai transaksi database
+        $this->db->begin_transaction();
+        try {
+            // 1. Hapus kendaraan dari tabel pilih
+            $dtmobil = $this->db->prepare("
+                DELETE FROM pilih
+                WHERE no_plat = ? AND kode_sewa = ?
+            ");
+
+            $dtmobil->bind_param("ss", $no_plat, $kode_sewa);
+            $hasil = $dtmobil->execute();
+            $dtmobil->close();
+            if (!$hasil) {
+                throw new Exception("Gagal menghapus detail kendaraan");
+            }
+            // 2. Periksa apakah masih ada kendaraan
+            $cek = $this->db->prepare("
+                SELECT COUNT(*) AS jumlah
+                FROM pilih
+                WHERE kode_sewa = ?
+            ");
+            $cek->bind_param("s", $kode_sewa);
+            $cek->execute();
+            $data = $cek->get_result()->fetch_assoc();
+            $cek->close();
+            // 3. Jika keranjang kosong, hapus tabel sewa
+            if ($data['jumlah'] == 0) {
+
+                $hapus = $this->db->prepare("
+                    DELETE FROM sewa
+                    WHERE kode_sewa = ?
+                    AND status_sewa = 'Keranjang'
+                ");
+                $hapus->bind_param("s", $kode_sewa);
+                $hapus->execute();
+                $hapus->close();
+            }
+            // 4. Simpan perubahan
+            $this->db->commit();
+            return true;
+        } catch (Exception $e) {
+            // Batalkan jika terjadi kesalahan
+            $this->db->rollback();
+            return false;
+        }
     }
 
     public function UpdateKeranjang($data)
