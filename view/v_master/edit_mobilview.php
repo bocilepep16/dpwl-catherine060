@@ -95,7 +95,7 @@
                                 <div class="form-group">
                                     <label>Status Unit</label>
                                     <select name="status_unit" class="form-control" required>
-                                        <?php foreach (['Aktif', 'Tidak Aktif'] as $status): ?>
+                                        <?php foreach (['Tersedia', 'Disewa'] as $status): ?>
                                             <option value="<?= $status ?>" <?= (($mobil['status_unit'] ?? '') === $status) ? 'selected' : '' ?>><?= $status ?></option>
                                         <?php endforeach; ?>
                                     </select>
