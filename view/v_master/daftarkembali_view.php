@@ -62,9 +62,9 @@
                                                 </small>
                                             </td>
                                             <td>
-                                                <?= htmlspecialchars($row['nm_lngkp']); ?>
+                                                <?= htmlspecialchars($row['nm_lngkp060']); ?>
                                                 <br>
-                                                <?= htmlspecialchars($row['no_hp']); ?>
+                                                <?= htmlspecialchars($row['no_hp060']); ?>
                                             </td>
                                             <td>
                                                 <?= $row['daftar_mobil']; ?>
