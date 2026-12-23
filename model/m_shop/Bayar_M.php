@@ -236,4 +236,42 @@ class Bayar_M extends Model
         return true;
     }
 
+    // Mengambil data pembayaran untuk kwitansi
+    public function detailKwitansi($kode_bayar)
+    {
+        $stmt = $this->db->prepare("
+            SELECT
+                b.kode_bayar,
+                b.kode_sewa,
+                b.tgl_wkt_byr,
+                b.mtode_byr,
+                b.jns_byr,
+                b.nominal,
+                p.nm_lngkp060,
+                pi.no_plat,
+                m.nm_mobil,
+                m.transmisi
+            FROM bayar b
+            LEFT JOIN sewa s
+                ON b.kode_sewa = s.kode_sewa
+            LEFT JOIN penyewa p
+                ON s.user_plg060 = p.user_plg060
+            LEFT JOIN pilih pi
+                ON b.kode_sewa = pi.kode_sewa
+            LEFT JOIN mobil m
+                ON pi.no_plat = m.no_plat
+            WHERE b.kode_bayar = ?
+            ORDER BY pi.no_plat ASC
+        ");
+
+        if (!$stmt) {
+            die("Kesalahan SQL: " . $this->db->error);
+        }
+        $stmt->bind_param("s", $kode_bayar);
+        $stmt->execute();
+        $hasil = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        return $hasil;
+    }
+
 }

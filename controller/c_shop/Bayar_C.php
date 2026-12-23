@@ -345,4 +345,29 @@ class Bayar_C extends Controller
         exit;
     }
 
+    // Menampilkan kwitansi pembayaran
+    public function kwitansi($kode_bayar)
+    {
+        // Memanggil model pembayaran
+        $bayar = $this->load->model('m_shop/Bayar_M');
+
+        // Mengambil data pembayaran
+        $dt['dtkwitansi'] = $bayar->detailKwitansi($kode_bayar);
+
+        // Memeriksa data
+        if (empty($dt['dtkwitansi'])) {
+            echo "<script>
+                alert('Data pembayaran tidak ditemukan!');
+                window.history.back();
+            </script>";
+            exit;
+        }
+
+        // Menampilkan halaman kwitansi
+        $this->load->view(
+            'v_master/kwitansi_view',
+            $dt
+        );
+    }
+
 }
