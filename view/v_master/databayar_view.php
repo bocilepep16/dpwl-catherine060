@@ -92,6 +92,10 @@
                                                             Verifikasi Bayar Selesai
                                                         </button>
                                                     <?php endif; ?>
+                                                    
+                                                    <a href="<?= base_url('Bayar_C/kwitansi/' . $s['kode_bayar']) ?>" class="btn btn-success btn-sm">
+                                                        <i class="fas fa-check"></i> Cetak Kwitansi
+                                                    </a>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
