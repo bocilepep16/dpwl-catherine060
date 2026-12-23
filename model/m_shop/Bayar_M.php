@@ -134,14 +134,14 @@ class Bayar_M extends Model
         $status = strtolower(trim($hasil['sttus_byr']));
 
         // Pembayaran sudah diverifikasi admin
-        // Mendukung status lama Lunas dan status baru Terverifikasi
+        // Mendukung status lama Lunas dan status baru Lunas
         if (
             $status == 'terverifikasi' ||
             $status == 'lunas'
         ) {
             if ($jenis == 'dp') {
                 return [
-                    'status_tampilan' => 'DP - Terverifikasi',
+                    'status_tampilan' => 'DP - Lunas',
                     'status_aksi' => 'DP'
                 ];
             }
@@ -189,7 +189,7 @@ class Bayar_M extends Model
         // Update status pembayaran
         $stmt = $this->db->prepare("
             UPDATE bayar
-            SET sttus_byr = 'Terverifikasi',
+            SET sttus_byr = 'Lunas',
                 tgl_wkt_ver = NOW()
             WHERE kode_bayar = ?
             AND sttus_byr = 'Menunggu Verifikasi'
@@ -216,7 +216,7 @@ class Bayar_M extends Model
             SET m.status_unit = 'Disewa'
             WHERE b.kode_bayar = ?
             AND b.jns_byr = 'DP'
-            AND b.sttus_byr = 'Terverifikasi'
+            AND b.sttus_byr = 'Lunas'
         ");
 
         if (!$stmt1) {
