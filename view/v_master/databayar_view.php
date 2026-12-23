@@ -81,21 +81,37 @@
                                                 <!-- Aksi -->
                                                 <td>
                                                     <?php if ($s['sttus_byr'] == 'Menunggu Verifikasi') : ?>
+
                                                         <a href="<?= base_url('Bayar_C/verifikasi_bayar/' . $s['kode_bayar']) ?>"
                                                             class="btn btn-success btn-sm"
                                                             onclick="return confirm('Apakah Anda yakin ingin memverifikasi transaksi ini?')">
+
                                                             <i class="fas fa-check"></i>
                                                             Verifikasi
+
                                                         </a>
+
                                                     <?php else : ?>
                                                         <button class="btn btn-secondary btn-sm" disabled>
+                                                            <i class="fas fa-check-circle"></i>
                                                             Verifikasi Bayar Selesai
                                                         </button>
                                                     <?php endif; ?>
-                                                    
-                                                    <a href="<?= base_url('Bayar_C/kwitansi/' . $s['kode_bayar']) ?>" class="btn btn-success btn-sm">
-                                                        <i class="fas fa-check"></i> Cetak Kwitansi
-                                                    </a>
+
+                                                    <!-- TOMBOL CETAK KWITANSI -->
+                                                    <?php if ($s['sttus_byr'] == 'Lunas') : ?>
+
+                                                        <a href="<?= base_url('Bayar_C/kwitansi/' . $s['kode_bayar']) ?>"
+                                                            class="btn btn-success btn-sm"> <i class="fas fa-print"></i>
+                                                            Cetak Kwitansi
+                                                        </a>
+
+                                                    <?php else : ?>
+                                                        <button class="btn btn-secondary btn-sm" disabled>
+                                                            <i class="fas fa-lock"></i>
+                                                            Kwitansi Belum Tersedia
+                                                        </button>
+                                                    <?php endif; ?>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
